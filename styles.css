@@ -19,7 +19,7 @@
     --mc-bed: #b02e26;
     
     /* Typography —— 全站鸿蒙字体（优先本地，回退 Inter / 系统字体） */
-    --font-family: 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-family: 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Roboto, sans-serif;
     
     /* Spacing */
     --spacing-xs: 0.5rem;

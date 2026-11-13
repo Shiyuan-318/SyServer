@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://syserver.sy1.top/sitemap.xml

@@ -12,10 +12,16 @@ document.addEventListener('DOMContentLoaded', function() {
     initOnlinePlayers();
 
     // Random hero showcase image
+    // 预加载完成后再替换 src，避免首屏图片闪变；失败则保留默认图
     const heroImg = document.getElementById('heroShowcaseImg');
     if (heroImg) {
-        const images = ['Picture0.jpg', 'Picture1.jpg'];
-        heroImg.src = images[Math.floor(Math.random() * images.length)];
+        const images = ['Picture0.jpg', 'Picture1.webp'];
+        const pick = images[Math.floor(Math.random() * images.length)];
+        if (pick !== heroImg.getAttribute('src')) {
+            const preload = new Image();
+            preload.onload = () => { heroImg.src = pick; };
+            preload.src = pick;
+        }
     }
 });
 
@@ -30,7 +36,7 @@ function initNavigation() {
     const navTitle = document.getElementById('navPageTitle');
 
     const updateNavState = () => {
-        if (window.pageYOffset > 8) {
+        if (window.scrollY > 8) {
             nav.classList.add('scrolled');
         } else {
             nav.classList.remove('scrolled');
@@ -523,7 +529,7 @@ function initSmoothScroll() {
             const target = document.querySelector(this.getAttribute('href'));
             if (target) {
                 const navHeight = document.querySelector('.nav').offsetHeight;
-                const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - navHeight;
+                const targetPosition = target.getBoundingClientRect().top + window.scrollY - navHeight;
                 
                 window.scrollTo({
                     top: targetPosition,
@@ -540,7 +546,7 @@ function initParallaxEffect() {
     const blocks = document.querySelectorAll('.block');
     
     window.addEventListener('scroll', () => {
-        const scrolled = window.pageYOffset;
+        const scrolled = window.scrollY;
         const rate = scrolled * 0.3;
         
         if (scrolled < window.innerHeight) {
@@ -558,9 +564,14 @@ function initCounterAnimation() {
     
     const animateCounter = (element) => {
         const text = element.textContent;
-        const number = parseInt(text.replace(/\D/g, ''));
-        const suffix = text.replace(/[\d]/g, '');
-        
+        // 仅对纯数字（可带 + 等后缀）做滚动动画；"2024.8.20" 这类含分隔符的
+        // 文本若按 parseInt 处理会被当成大数滚动，最后一帧再突变回日期，
+        // 因此直接跳过动画保持原样。
+        const match = text.match(/^(\d+)(\+)?$/);
+        if (!match) return;
+        const number = parseInt(match[1], 10);
+        const suffix = match[2] || '';
+
         if (isNaN(number)) return;
         
         let current = 0;
